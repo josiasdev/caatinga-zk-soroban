@@ -1,0 +1,10 @@
+{
+  "project": "caatinga-zk-soroban",
+  "networks": {
+    "testnet": {
+      "contracts": {},
+      "dependencyGraph": {}
+    }
+  },
+  "version": 2
+}
