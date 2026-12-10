@@ -3,6 +3,7 @@ import { buildVerifyProofBindingArgs } from "@caatinga/zk/browser";
 import { formatCaatingaError } from "@caatinga/core/browser";
 import { useWallet } from "@caatinga/client/react";
 import { caatingaClient } from "../caatinga.js";
+import { useI18n } from "../i18n/LocaleContext.js";
 import { LoadingModal } from "./LoadingModal.js";
 import { fetchZkProofBundle, ZkArtifactsError } from "../zk/fetch-artifacts.js";
 import { toBindingVerifyProofArgs } from "../zk/binding-args.js";
@@ -18,6 +19,7 @@ function isValidSignal(value: string): boolean {
 
 export function CircuitCard() {
   const { publicKey } = useWallet();
+  const { t } = useI18n();
   const [a, setA] = useState("3");
   const [b, setB] = useState("11");
   const [loading, setLoading] = useState(false);
@@ -54,7 +56,7 @@ export function CircuitCard() {
     setError(null);
 
     if (!isValidSignal(a) || !isValidSignal(b)) {
-      setError("Enter valid integer values for a and b.");
+      setError(t.circuit.invalidSignalsError);
       return;
     }
 
@@ -70,7 +72,7 @@ export function CircuitCard() {
 
   async function verifyProof() {
     if (!publicKey) {
-      setError("Connect a wallet before verifying on-chain.");
+      setError(t.circuit.connectWalletError);
       return;
     }
 
@@ -101,19 +103,22 @@ export function CircuitCard() {
 
   return (
     <section className="counter-panel" aria-labelledby="circuit-title">
-      {loading ? <LoadingModal label="Verifying proof…" /> : null}
+      {loading ? <LoadingModal label={t.circuit.verifyingModal} /> : null}
 
       <div className="counter-panel__header">
         <div>
-          <p className="eyebrow">Multiplier circuit</p>
-          <h2 id="circuit-title">Groth16 proof</h2>
+          <p className="eyebrow">{t.circuit.eyebrow}</p>
+          <h2 id="circuit-title">{t.circuit.title}</h2>
         </div>
         <span className="network-pill">{appNetwork.name}</span>
       </div>
 
       <p>
-        Set private inputs, download <code>input.json</code>, run <code>npx ctg zk prove main</code>
-        , then verify the proof on-chain with your wallet.
+        {t.circuit.instructionsPart1}
+        <code>input.json</code>
+        {t.circuit.instructionsPart2}
+        <code>npx ctg zk prove main</code>
+        {t.circuit.instructionsPart3}
       </p>
 
       <div className="zk-form">
@@ -126,17 +131,17 @@ export function CircuitCard() {
           <input value={b} onChange={(event) => setB(event.target.value)} inputMode="numeric" />
         </label>
         <div className="zk-form__preview">
-          <span className="eyebrow">Expected public output</span>
+          <span className="eyebrow">{t.circuit.expectedOutput}</span>
           <strong>c = {expectedOutput}</strong>
         </div>
       </div>
 
       <div className="counter-actions">
         <button type="button" onClick={downloadInputJson} disabled={loading}>
-          Download input.json
+          {t.circuit.downloadInput}
         </button>
         <button type="button" onClick={() => void verifyProof()} disabled={loading || !publicKey}>
-          {loading ? "Verifying…" : "Verify proof on-chain"}
+          {loading ? t.circuit.verifying : t.circuit.verifyProof}
         </button>
         <button
           className="secondary-button"
@@ -144,27 +149,25 @@ export function CircuitCard() {
           onClick={() => void refreshArtifactsStatus()}
           disabled={loading}
         >
-          Refresh artifacts
+          {t.circuit.refreshArtifacts}
         </button>
       </div>
 
       {artifactsReady === false ? (
         <pre className="counter-error" role="note">
-          {`Proof artifacts are missing from .artifacts/zk/main/.
-Run:
-npm run caatinga:zk:setup
-Then refresh artifacts and verify again.`}
+          {t.circuit.missingArtifactsNote}
         </pre>
       ) : null}
 
       {verified === true ? (
         <p className="zk-success" role="status">
-          Proof verified on-chain.
+          {t.circuit.verifiedSuccess}
         </p>
       ) : verified === false ? (
         <p className="counter-error" role="status">
-          Proof verification failed on-chain. Check that circuits/input.json matches the downloaded
-          values and re-run <code>npx ctg zk prove main</code>.
+          {t.circuit.verificationFailedBeforeCode}
+          <code>npx ctg zk prove main</code>
+          {t.circuit.verificationFailedAfterCode}
         </p>
       ) : null}
 
