@@ -2,6 +2,7 @@ import { WalletProvider, useWallet } from "@caatinga/client/react";
 import type { CaatingaArtifacts } from "@caatinga/core/browser";
 import artifactsJson from "../caatinga.artifacts.json";
 import { CircuitCard } from "./components/CircuitCard";
+import { ContractBadge } from "./components/ContractBadge";
 import { ContractNotDeployed } from "./components/ContractNotDeployed";
 import { WalletButton } from "./components/WalletButton";
 import { WalletModal } from "./components/WalletModal";
@@ -24,6 +25,10 @@ function AppBody() {
         </div>
         <WalletButton />
       </header>
+
+      {verifierContractId ? (
+        <ContractBadge contractId={verifierContractId} networkName={appNetwork.name} />
+      ) : null}
 
       {!isDeployed ? (
         <ContractNotDeployed />
