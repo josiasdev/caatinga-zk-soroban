@@ -1,7 +1,19 @@
-# zk-starter
+# caatinga-zk-soroban
+
+> **Idiomas / Languages:** [English](README.md) · [Português](README.pt.md) · [Español](README.es.md)
 
 Editable ZK scaffold for Caatinga — not a black-box dependency. You own the circuit,
 verifier contract, and trusted-setup artifacts in this project.
+
+## What Works Today vs. Local Setup Required
+
+| Area | Current Status | Notes |
+| :--- | :--- | :--- |
+| Offline Demo Preview | Ready in UI | Explore `c = a * b`, `input.json`, and `public.json` without a wallet |
+| Multiplier Circuit (`circuits/main.circom`) | Ready | Circom 2.1.6 (`groth16` / `bls12381`) |
+| Soroban Verifier (`contracts/verifier/`) | Ready | Rust `soroban-sdk = "27.0.6"` (`wasm32v1-none`) |
+| On-chain Proof Verification | Requires deploy + setup | Run `caatinga:build`, `caatinga:zk:setup`, `caatinga:deploy`, `caatinga:generate` |
+| Static Hosting (Vercel) | Ready via `vercel.json` | Copy `.env.example` values if targeting custom RPC/network |
 
 This template is the multiplier example used by default in `ctg zk init`. It is not required
 for custom circuits; use `ctg zk init --minimal` when you want a ZK-only project with a blank
