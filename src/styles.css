@@ -47,10 +47,49 @@ button:hover {
 
 .topbar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
   margin-bottom: 32px;
+}
+
+.topbar__actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.lang-switcher {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px;
+  border: 1px solid #d9d5ca;
+  border-radius: 8px;
+  background: #fffdf7;
+  gap: 2px;
+}
+
+.lang-switcher__btn {
+  min-height: 36px;
+  padding: 0 10px;
+  border-radius: 6px;
+  background: transparent;
+  color: #45515a;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+}
+
+.lang-switcher__btn:hover {
+  background: #f4f2ec;
+  color: #16181d;
+}
+
+.lang-switcher__btn--active,
+.lang-switcher__btn--active:hover {
+  background: #1d6154;
+  color: #ffffff;
 }
 
 .topbar h1,

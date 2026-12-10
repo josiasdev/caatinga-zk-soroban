@@ -3,8 +3,10 @@ import type { CaatingaArtifacts } from "@caatinga/core/browser";
 import artifactsJson from "../caatinga.artifacts.json";
 import { CircuitCard } from "./components/CircuitCard";
 import { ContractNotDeployed } from "./components/ContractNotDeployed";
+import { LanguageSwitcher } from "./components/LanguageSwitcher";
 import { WalletButton } from "./components/WalletButton";
 import { WalletModal } from "./components/WalletModal";
+import { LocaleProvider, useI18n } from "./i18n/LocaleContext.js";
 import { appNetwork } from "./network.js";
 import { stellarWalletAdapter } from "./wallet.js";
 
@@ -14,15 +16,19 @@ const isDeployed = Boolean(verifierContractId);
 
 function AppBody() {
   const { publicKey } = useWallet();
+  const { t } = useI18n();
 
   return (
     <main className="app-shell">
       <header className="topbar">
         <div>
-          <p className="eyebrow">Caatinga ZK</p>
+          <p className="eyebrow">{t.app.eyebrow}</p>
           <h1>caatinga-zk-soroban</h1>
         </div>
-        <WalletButton />
+        <div className="topbar__actions">
+          <LanguageSwitcher />
+          <WalletButton />
+        </div>
       </header>
 
       {!isDeployed ? (
@@ -33,14 +39,12 @@ function AppBody() {
         <section className="counter-panel" aria-labelledby="connect-title">
           <div className="counter-panel__header">
             <div>
-              <p className="eyebrow">Get started</p>
-              <h2 id="connect-title">Connect your wallet</h2>
+              <p className="eyebrow">{t.app.connectEyebrow}</p>
+              <h2 id="connect-title">{t.app.connectTitle}</h2>
             </div>
             <span className="network-pill">{appNetwork.name}</span>
           </div>
-          <p>
-            Connect a Stellar wallet to verify Groth16 proofs on the deployed verifier contract.
-          </p>
+          <p>{t.app.connectDescription}</p>
         </section>
       )}
     </main>
@@ -49,9 +53,11 @@ function AppBody() {
 
 export default function App() {
   return (
-    <WalletProvider adapter={stellarWalletAdapter} options={{ persist: true }}>
-      <AppBody />
-      <WalletModal />
-    </WalletProvider>
+    <LocaleProvider>
+      <WalletProvider adapter={stellarWalletAdapter} options={{ persist: true }}>
+        <AppBody />
+        <WalletModal />
+      </WalletProvider>
+    </LocaleProvider>
   );
 }

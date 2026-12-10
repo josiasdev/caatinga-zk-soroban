@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { formatCaatingaError } from "@caatinga/core/browser";
 import type { ISupportedWallet } from "@creit.tech/stellar-wallets-kit/types";
+import { useI18n } from "../i18n/LocaleContext.js";
+import type { TranslationSchema } from "../i18n/translations.js";
 import { stellarWalletAdapter } from "../wallet.js";
 import {
   cancelWalletSelection,
@@ -22,12 +24,15 @@ function describeWalletError(caught: unknown): string {
   return formatCaatingaError(caught);
 }
 
-function walletBadge(wallet: ISupportedWallet): string | null {
+function walletBadge(
+  wallet: ISupportedWallet,
+  labels: TranslationSchema["walletModal"]
+): string | null {
   if (!wallet.isAvailable) {
-    return "Install ↗";
+    return labels.install;
   }
   // Bridge wallets (WalletConnect) hand off to a QR code instead of an extension.
-  return wallet.type === "BRIDGE_WALLET" ? "QR code" : null;
+  return wallet.type === "BRIDGE_WALLET" ? labels.qrCode : null;
 }
 
 interface WalletOptionProps {
@@ -37,8 +42,9 @@ interface WalletOptionProps {
 }
 
 function WalletOption({ wallet, connectingId, onSelect }: WalletOptionProps) {
+  const { t } = useI18n();
   const connecting = connectingId === wallet.id;
-  const badge = walletBadge(wallet);
+  const badge = walletBadge(wallet, t.walletModal);
 
   return (
     <li>
@@ -50,7 +56,7 @@ function WalletOption({ wallet, connectingId, onSelect }: WalletOptionProps) {
       >
         <img className="wallet-option__icon" src={wallet.icon} alt="" />
         <span className="wallet-option__name">
-          {connecting ? `Connecting to ${wallet.name}…` : wallet.name}
+          {connecting ? t.walletModal.connectingTo(wallet.name) : wallet.name}
         </span>
         {connecting ? (
           <span className="wallet-option__spinner" aria-hidden="true" />
@@ -65,6 +71,7 @@ function WalletOption({ wallet, connectingId, onSelect }: WalletOptionProps) {
 }
 
 export function WalletModal() {
+  const { t } = useI18n();
   const { open } = useSyncExternalStore(
     subscribeWalletModal,
     getWalletModalState,
@@ -165,12 +172,12 @@ export function WalletModal() {
         tabIndex={-1}
       >
         <header className="wallet-modal__header">
-          <h2 id="wallet-modal-title">Connect a wallet</h2>
+          <h2 id="wallet-modal-title">{t.walletModal.title}</h2>
           <button
             type="button"
             className="wallet-modal__close"
             onClick={() => cancelWalletSelection()}
-            aria-label="Close"
+            aria-label={t.walletModal.close}
           >
             ✕
           </button>
@@ -184,7 +191,7 @@ export function WalletModal() {
 
         <div className="wallet-modal__body">
           {wallets === null ? (
-            <ul className="wallet-modal__list" aria-label="Loading wallets">
+            <ul className="wallet-modal__list" aria-label={t.walletModal.loadingWallets}>
               {[0, 1, 2].map((row) => (
                 <li key={row} className="wallet-option wallet-option--skeleton" aria-hidden="true">
                   <span className="wallet-skeleton__icon" />
@@ -196,7 +203,7 @@ export function WalletModal() {
             <>
               {detected.length > 0 ? (
                 <>
-                  <p className="eyebrow wallet-modal__section">Detected</p>
+                  <p className="eyebrow wallet-modal__section">{t.walletModal.detected}</p>
                   <ul className="wallet-modal__list">
                     {detected.map((wallet) => (
                       <WalletOption
@@ -212,7 +219,7 @@ export function WalletModal() {
 
               {others.length > 0 ? (
                 <>
-                  <p className="eyebrow wallet-modal__section">More wallets</p>
+                  <p className="eyebrow wallet-modal__section">{t.walletModal.moreWallets}</p>
                   <ul className="wallet-modal__list">
                     {others.map((wallet) => (
                       <WalletOption
@@ -227,18 +234,16 @@ export function WalletModal() {
               ) : null}
 
               {detected.length === 0 && others.length === 0 && !error ? (
-                <p className="wallet-modal__empty">
-                  No wallets available. Install a Stellar wallet to continue.
-                </p>
+                <p className="wallet-modal__empty">{t.walletModal.empty}</p>
               ) : null}
             </>
           )}
         </div>
 
         <footer className="wallet-modal__footer">
-          <span>New to Stellar wallets?</span>
+          <span>{t.walletModal.footerPrompt}</span>
           <a href={LEARN_MORE_URL} target="_blank" rel="noreferrer">
-            Learn more ↗
+            {t.walletModal.learnMore}
           </a>
         </footer>
       </div>

@@ -1,4 +1,5 @@
 import { useWallet } from "@caatinga/client/react";
+import { useI18n } from "../i18n/LocaleContext.js";
 import { WALLET_SELECTION_CLOSED_ERROR } from "../wallet-modal-controller.js";
 
 function shortenAddress(address: string): string {
@@ -11,6 +12,7 @@ function shortenAddress(address: string): string {
 
 export function WalletButton() {
   const { publicKey, connecting, error, connect, disconnect } = useWallet();
+  const { t } = useI18n();
 
   return (
     <div className="wallet-shell">
@@ -22,7 +24,7 @@ export function WalletButton() {
         aria-live="polite"
       >
         <span className={publicKey ? "status-dot status-dot--on" : "status-dot"} />
-        {connecting ? "Connecting..." : publicKey ? shortenAddress(publicKey) : "Connect"}
+        {connecting ? t.wallet.connecting : publicKey ? shortenAddress(publicKey) : t.wallet.connect}
       </button>
       {error && error.name !== WALLET_SELECTION_CLOSED_ERROR ? (
         <p className="wallet-error" role="alert">
